@@ -9,9 +9,9 @@ export const landingConfig = {
   watchScreenshots: [
     { src: "assets/real-app/watch-rest-ended.png", altKey: "watchRestEndedImageAlt" },
   ],
-  carouselIntervalMs: 5600,
+  carouselIntervalMs: 4500,
   links: {
-    web: "https://pc-922.github.io/lift-web/",
+    web: "https://pc-922.github.io/lift/web/",
     iosAppStore: "",
   },
 };

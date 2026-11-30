@@ -20,8 +20,6 @@ const translations = {
     previousImage: "Captura anterior",
     nextImage: "Siguiente captura",
     chooseImage: "Elegir captura",
-    pauseCarousel: "Pausar",
-    resumeCarousel: "Reanudar",
     slidePosition: "Captura {index} de {count}",
     routineImageAlt: "Detalle de una rutina de entrenamiento con ejercicios organizados.",
     workoutImageAlt: "Entrenamiento en curso con series y temporizador de descanso.",
@@ -60,8 +58,6 @@ const translations = {
     previousImage: "Previous screenshot",
     nextImage: "Next screenshot",
     chooseImage: "Choose screenshot",
-    pauseCarousel: "Pause",
-    resumeCarousel: "Play",
     slidePosition: "Screenshot {index} of {count}",
     routineImageAlt: "A workout routine with its exercises organized.",
     workoutImageAlt: "An active workout showing sets and a rest timer.",
@@ -116,13 +112,13 @@ function initializeCarousel(carousel, screenshots, labelKey) {
     carousel.hidden = true;
     return null;
   }
-
   const slides = [];
   const dots = [];
   let activeIndex = 0;
   let userPaused = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
   let hovered = false;
   let focused = false;
+  let pointerStart = null;
   let autoplayTimer;
   if (controls) controls.hidden = screenshots.length < 2;
 
@@ -166,7 +162,7 @@ function initializeCarousel(carousel, screenshots, labelKey) {
 
   function scheduleAutoplay() {
     window.clearInterval(autoplayTimer);
-    const canAdvance = screenshots.length > 1 && !userPaused && !hovered && !focused && !document.hidden;
+    const canAdvance = screenshots.length > 1 && !userPaused && !hovered && !focused && !pointerStart && !document.hidden;
     if (!canAdvance) return;
     autoplayTimer = window.setInterval(() => goToSlide(activeIndex + 1, false), landingConfig.carouselIntervalMs || 5600);
   }
@@ -178,7 +174,6 @@ function initializeCarousel(carousel, screenshots, labelKey) {
     updateCarouselLanguage();
     scheduleAutoplay();
   }
-
   screenshots.forEach((screenshot, index) => {
     const slide = document.createElement("figure");
     slide.className = "carousel-slide";
@@ -223,17 +218,29 @@ function initializeCarousel(carousel, screenshots, labelKey) {
     });
 
     const screen = carousel.querySelector("[data-carousel-screen]");
-    let touchStartX = null;
     screen?.addEventListener("pointerdown", (event) => {
-      if (event.pointerType === "touch") touchStartX = event.clientX;
-    }, { passive: true });
+      if (!event.isPrimary || event.pointerType !== "touch") return;
+      pointerStart = { id: event.pointerId, x: event.clientX };
+      screen.setPointerCapture(event.pointerId);
+      scheduleAutoplay();
+    });
     screen?.addEventListener("pointerup", (event) => {
-      if (touchStartX === null) return;
-      const distance = event.clientX - touchStartX;
-      touchStartX = null;
+      if (pointerStart?.id !== event.pointerId) return;
+      const distance = event.clientX - pointerStart.x;
+      pointerStart = null;
       if (Math.abs(distance) > 40) goToSlide(activeIndex + (distance < 0 ? 1 : -1));
-    }, { passive: true });
-    screen?.addEventListener("pointercancel", () => { touchStartX = null; }, { passive: true });
+      else scheduleAutoplay();
+    });
+    screen?.addEventListener("lostpointercapture", (event) => {
+      if (pointerStart?.id !== event.pointerId) return;
+      pointerStart = null;
+      scheduleAutoplay();
+    });
+    screen?.addEventListener("pointercancel", (event) => {
+      if (pointerStart?.id !== event.pointerId) return;
+      pointerStart = null;
+      scheduleAutoplay();
+    });
     document.addEventListener("visibilitychange", scheduleAutoplay);
 
     const motionPreference = window.matchMedia("(prefers-reduced-motion: reduce)");
@@ -243,7 +250,6 @@ function initializeCarousel(carousel, screenshots, labelKey) {
       scheduleAutoplay();
     });
   }
-
   updateSlides();
   updateCarouselLanguage();
   scheduleAutoplay();

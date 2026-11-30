@@ -1,14 +1,14 @@
 # LIFT Landing
 
-Standalone Spanish and English landing page for LIFT. The project contains no Lift Web application source. The entry page is static and can be published with GitHub Pages.
+Página oficial de LIFT, la app para registrar tus entrenamientos.
 
 ## Replace the brand and app previews
 
 - The header uses the app icon at `assets/real-app/lift-app-icon.jpeg`; replace this file or change `logo` in `src/config.js`.
 - The phone carousel reads its images from `screenshots` in `src/config.js`; the watch carousel reads from `watchScreenshots`. Add, remove, or reorder entries there. Each entry's `altKey` points to accessible Spanish and English descriptions in `src/main.js`. Controls appear automatically when a carousel has more than one image.
-- Carousels with multiple images advance every 5.6 seconds. People can swipe, choose a dot, or use the previous/next and pause/play controls. A manual change pauses autoplay until it is resumed; it also pauses while hovered, while keyboard focus is inside, when the page is in the background, and when reduced motion is requested.
+- Carousels with multiple images advance every 4.5 seconds. You can swipe, choose a dot, or use the previous and next buttons. Autoplay resumes after manual interaction and pauses when the page is hidden or reduced motion is enabled.
 - Set `links.iosAppStore` in `src/config.js` when the App Store page is available. Until then, the white iOS button stays visible but inactive.
-- `links.web` is the destination for “Abrir Lift Web”. It points to `https://pc-922.github.io/lift-web/`, the separate LIFT Web project site.
+- `links.web` is the destination for “Abrir Lift Web”. It points to `https://pc-922.github.io/lift/web/`, the LIFT Web app.
 
 The screenshots are the original app captures; the landing page supplies the phone and watch frames.
 
@@ -20,7 +20,7 @@ This is a dependency-free static page. Open `index.html` in a browser or serve t
 
 The workflow in `.github/workflows/pages.yml` publishes this project as the site root. In the repository settings, choose **GitHub Actions** as the Pages source. Add the custom domain in Pages settings after the domain is finalized.
 
-The landing site and the web app are independent GitHub Pages project sites. Publish the app first and verify its public URL before changing the landing link.
+The public deployment combines this landing at `/lift/` with the production web build at `/lift/web/`. The `PC-922/lift` publishing workflow packages both together.
 
 ## iOS privacy and support pages
 
