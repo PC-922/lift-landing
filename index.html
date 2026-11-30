@@ -43,24 +43,45 @@
           <p class="android-note" data-i18n="androidNote">En Android, puedes instalar Lift Web desde el navegador.</p>
         </div>
 
-        <section class="product-carousel" data-i18n-aria="carouselLabel" aria-label="Capturas de la app LIFT" aria-roledescription="carrusel">
-          <div class="phone-frame">
-            <div class="phone-frame__screen" data-carousel-screen>
-              <div class="carousel-slides" data-carousel-slides aria-live="off"></div>
+        <div class="product-gallery">
+          <section class="product-carousel product-carousel--phone" data-carousel="phone" data-i18n-aria="phoneCarouselLabel" aria-label="Capturas de LIFT en el móvil" aria-roledescription="carrusel">
+            <div class="phone-frame">
+              <div class="phone-frame__screen" data-carousel-screen>
+                <div class="carousel-slides" data-carousel-slides aria-live="off"></div>
+              </div>
             </div>
-          </div>
-          <div class="carousel-controls" data-carousel-controls data-i18n-aria="carouselControlsLabel" aria-label="Controles del carrusel">
-            <button class="carousel-control carousel-control--arrow" type="button" data-carousel-prev aria-label="Captura anterior">
-              <svg aria-hidden="true" viewBox="0 0 24 24"><path d="m15 18-6-6 6-6" /></svg>
-            </button>
-            <div class="carousel-dots" data-carousel-dots role="group" aria-label="Elegir captura"></div>
-            <button class="carousel-control carousel-control--toggle" type="button" data-carousel-toggle aria-pressed="false">Pausar</button>
-            <button class="carousel-control carousel-control--arrow" type="button" data-carousel-next aria-label="Siguiente captura">
-              <svg aria-hidden="true" viewBox="0 0 24 24"><path d="m9 18 6-6-6-6" /></svg>
-            </button>
-          </div>
-          <p class="visually-hidden" data-carousel-status aria-live="polite"></p>
-        </section>
+            <div class="carousel-controls" data-carousel-controls data-i18n-aria="carouselControlsLabel" aria-label="Controles de las capturas">
+              <button class="carousel-control carousel-control--arrow" type="button" data-carousel-prev aria-label="Captura anterior">
+                <svg aria-hidden="true" viewBox="0 0 24 24"><path d="m15 18-6-6 6-6" /></svg>
+              </button>
+              <div class="carousel-dots" data-carousel-dots role="group" aria-label="Elegir captura"></div>
+              <button class="carousel-control carousel-control--toggle" type="button" data-carousel-toggle aria-pressed="false">Pausar</button>
+              <button class="carousel-control carousel-control--arrow" type="button" data-carousel-next aria-label="Siguiente captura">
+                <svg aria-hidden="true" viewBox="0 0 24 24"><path d="m9 18 6-6-6-6" /></svg>
+              </button>
+            </div>
+            <p class="visually-hidden" data-carousel-status aria-live="polite"></p>
+          </section>
+
+          <section class="product-carousel product-carousel--watch" data-carousel="watch" data-i18n-aria="watchCarouselLabel" aria-label="Notificaciones de LIFT en el reloj" aria-roledescription="carrusel">
+            <div class="watch-frame">
+              <div class="watch-frame__screen" data-carousel-screen>
+                <div class="carousel-slides" data-carousel-slides aria-live="off"></div>
+              </div>
+            </div>
+            <div class="carousel-controls" data-carousel-controls data-i18n-aria="carouselControlsLabel" aria-label="Controles de las capturas" hidden>
+              <button class="carousel-control carousel-control--arrow" type="button" data-carousel-prev aria-label="Captura anterior">
+                <svg aria-hidden="true" viewBox="0 0 24 24"><path d="m15 18-6-6 6-6" /></svg>
+              </button>
+              <div class="carousel-dots" data-carousel-dots role="group" aria-label="Elegir captura"></div>
+              <button class="carousel-control carousel-control--toggle" type="button" data-carousel-toggle aria-pressed="false">Pausar</button>
+              <button class="carousel-control carousel-control--arrow" type="button" data-carousel-next aria-label="Siguiente captura">
+                <svg aria-hidden="true" viewBox="0 0 24 24"><path d="m9 18 6-6-6-6" /></svg>
+              </button>
+            </div>
+            <p class="visually-hidden" data-carousel-status aria-live="polite"></p>
+          </section>
+        </div>
       </section>
 
       <div class="section-rule" aria-hidden="true"></div>

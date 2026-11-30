@@ -6,6 +6,9 @@ export const landingConfig = {
     { src: "assets/real-app/trends.jpeg", altKey: "trendsImageAlt" },
     { src: "assets/real-app/progress.jpeg", altKey: "progressImageAlt" },
   ],
+  watchScreenshots: [
+    { src: "assets/real-app/watch-rest-ended.png", altKey: "watchRestEndedImageAlt" },
+  ],
   carouselIntervalMs: 5600,
   links: {
     web: "https://pc-922.github.io/lift-web/",

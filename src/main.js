@@ -5,7 +5,8 @@ const translations = {
     languageLabel: "Idioma",
     pageTitle: "LIFT — Entrena. Registra. Progresa.",
     pageDescription: "Entrena a tu manera con LIFT. Organiza tus rutinas, registra cada sesión y sigue tu evolución.",
-    carouselLabel: "Capturas de la app LIFT",
+    phoneCarouselLabel: "Capturas de LIFT en el móvil",
+    watchCarouselLabel: "Notificaciones de LIFT en el reloj",
     carouselControlsLabel: "Controles de las capturas",
     carouselRoleDescription: "carrusel",
     slideRoleDescription: "diapositiva",
@@ -26,6 +27,7 @@ const translations = {
     workoutImageAlt: "Entrenamiento en curso con series y temporizador de descanso.",
     trendsImageAlt: "Estadísticas con tendencias de peso y repeticiones.",
     progressImageAlt: "Resumen de progreso con cambios recientes y mejores pesos.",
+    watchRestEndedImageAlt: "Notificación de LIFT: el descanso ha terminado. Puedes volver a la app cuando estés listo.",
     featuresLabel: "Características de LIFT",
     featureRoutinesTitle: "Rutinas flexibles",
     featureRoutinesBody: "Organiza tus entrenamientos como mejor te encaje.",
@@ -43,7 +45,8 @@ const translations = {
     languageLabel: "Language",
     pageTitle: "LIFT — Train. Track. Progress.",
     pageDescription: "Train your way with LIFT. Organize your routines, log every session, and follow your progress.",
-    carouselLabel: "LIFT app screenshots",
+    phoneCarouselLabel: "LIFT screenshots on the phone",
+    watchCarouselLabel: "LIFT notifications on the watch",
     carouselControlsLabel: "Screenshot controls",
     carouselRoleDescription: "carousel",
     slideRoleDescription: "slide",
@@ -64,6 +67,7 @@ const translations = {
     workoutImageAlt: "An active workout showing sets and a rest timer.",
     trendsImageAlt: "Statistics showing weight and repetition trends.",
     progressImageAlt: "Progress summary with recent changes and recent bests.",
+    watchRestEndedImageAlt: "LIFT notification: rest is over. You can return to the app when you are ready.",
     featuresLabel: "LIFT features",
     featureRoutinesTitle: "Flexible routines",
     featureRoutinesBody: "Organize your workouts to fit the way you train.",
@@ -95,82 +99,86 @@ if (iosLink) {
   if (!storeUrl) iosLink.addEventListener("click", (event) => event.preventDefault());
 }
 
-const carousel = document.querySelector(".product-carousel");
-const slidesContainer = document.querySelector("[data-carousel-slides]");
-const dotsContainer = document.querySelector("[data-carousel-dots]");
-const statusMessage = document.querySelector("[data-carousel-status]");
-const previousButton = document.querySelector("[data-carousel-prev]");
-const nextButton = document.querySelector("[data-carousel-next]");
-const toggleButton = document.querySelector("[data-carousel-toggle]");
-const screenshots = landingConfig.screenshots || [];
-const slides = [];
-const dots = [];
-let activeIndex = 0;
-let userPaused = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-let hovered = false;
-let focused = false;
-let autoplayTimer;
-
 function currentCopy() {
   return translations[document.documentElement.lang] || translations.es;
 }
 
-function updateCarouselLanguage() {
-  if (!carousel) return;
-  const copy = currentCopy();
-  carousel.setAttribute("aria-label", copy.carouselLabel);
-  carousel.setAttribute("aria-roledescription", copy.carouselRoleDescription);
-  document.querySelector("[data-carousel-controls]")?.setAttribute("aria-label", copy.carouselControlsLabel);
-  previousButton?.setAttribute("aria-label", copy.previousImage);
-  nextButton?.setAttribute("aria-label", copy.nextImage);
-  dotsContainer?.setAttribute("aria-label", copy.chooseImage);
-
-  slides.forEach((slide, index) => {
-    const alt = copy[screenshots[index].altKey] || "";
-    slide.setAttribute("aria-roledescription", copy.slideRoleDescription);
-    slide.setAttribute("aria-label", copy.slidePosition.replace("{index}", index + 1).replace("{count}", slides.length));
-    slide.querySelector("img").alt = alt;
-    dots[index].setAttribute("aria-label", `${copy.chooseImage}: ${alt}`);
-  });
-
-  if (toggleButton) {
-    toggleButton.textContent = userPaused ? copy.resumeCarousel : copy.pauseCarousel;
-    toggleButton.setAttribute("aria-label", userPaused ? copy.resumeCarousel : copy.pauseCarousel);
-    toggleButton.setAttribute("aria-pressed", String(userPaused));
+function initializeCarousel(carousel, screenshots, labelKey) {
+  if (!carousel) return null;
+  const slidesContainer = carousel.querySelector("[data-carousel-slides]");
+  const dotsContainer = carousel.querySelector("[data-carousel-dots]");
+  const statusMessage = carousel.querySelector("[data-carousel-status]");
+  const controls = carousel.querySelector("[data-carousel-controls]");
+  const previousButton = carousel.querySelector("[data-carousel-prev]");
+  const nextButton = carousel.querySelector("[data-carousel-next]");
+  const toggleButton = carousel.querySelector("[data-carousel-toggle]");
+  if (!slidesContainer || !dotsContainer || !screenshots.length) {
+    carousel.hidden = true;
+    return null;
   }
-}
 
-function updateSlides(announce = false) {
-  const copy = currentCopy();
-  slides.forEach((slide, index) => {
-    const active = index === activeIndex;
-    slide.classList.toggle("is-active", active);
-    slide.setAttribute("aria-hidden", String(!active));
-    dots[index].setAttribute("aria-current", String(active));
-  });
+  const slides = [];
+  const dots = [];
+  let activeIndex = 0;
+  let userPaused = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+  let hovered = false;
+  let focused = false;
+  let autoplayTimer;
+  if (controls) controls.hidden = screenshots.length < 2;
 
-  if (announce && statusMessage) {
-    statusMessage.textContent = copy.slidePosition.replace("{index}", activeIndex + 1).replace("{count}", slides.length);
+  function updateCarouselLanguage() {
+    const copy = currentCopy();
+    carousel.setAttribute("aria-label", copy[labelKey]);
+    carousel.setAttribute("aria-roledescription", copy.carouselRoleDescription);
+    controls?.setAttribute("aria-label", copy.carouselControlsLabel);
+    previousButton?.setAttribute("aria-label", copy.previousImage);
+    nextButton?.setAttribute("aria-label", copy.nextImage);
+    dotsContainer.setAttribute("aria-label", copy.chooseImage);
+
+    slides.forEach((slide, index) => {
+      const alt = copy[screenshots[index].altKey] || "";
+      slide.setAttribute("aria-roledescription", copy.slideRoleDescription);
+      slide.setAttribute("aria-label", copy.slidePosition.replace("{index}", index + 1).replace("{count}", slides.length));
+      slide.querySelector("img").alt = alt;
+      dots[index].setAttribute("aria-label", `${copy.chooseImage}: ${alt}`);
+    });
+
+    if (toggleButton) {
+      toggleButton.textContent = userPaused ? copy.resumeCarousel : copy.pauseCarousel;
+      toggleButton.setAttribute("aria-label", userPaused ? copy.resumeCarousel : copy.pauseCarousel);
+      toggleButton.setAttribute("aria-pressed", String(userPaused));
+    }
   }
-}
 
-function scheduleAutoplay() {
-  window.clearInterval(autoplayTimer);
-  const canAdvance = carousel && screenshots.length > 1 && !userPaused && !hovered && !focused && !document.hidden;
-  if (!canAdvance) return;
-  autoplayTimer = window.setInterval(() => goToSlide(activeIndex + 1, false), landingConfig.carouselIntervalMs || 5600);
-}
+  function updateSlides(announce = false) {
+    const copy = currentCopy();
+    slides.forEach((slide, index) => {
+      const active = index === activeIndex;
+      slide.classList.toggle("is-active", active);
+      slide.setAttribute("aria-hidden", String(!active));
+      dots[index].setAttribute("aria-current", String(active));
+    });
 
-function goToSlide(index, manual = true) {
-  if (!slides.length) return;
-  activeIndex = (index + slides.length) % slides.length;
-  if (manual) userPaused = true;
-  updateSlides(manual);
-  updateCarouselLanguage();
-  scheduleAutoplay();
-}
+    if (announce && statusMessage) {
+      statusMessage.textContent = copy.slidePosition.replace("{index}", activeIndex + 1).replace("{count}", slides.length);
+    }
+  }
 
-if (carousel && slidesContainer && dotsContainer && screenshots.length) {
+  function scheduleAutoplay() {
+    window.clearInterval(autoplayTimer);
+    const canAdvance = screenshots.length > 1 && !userPaused && !hovered && !focused && !document.hidden;
+    if (!canAdvance) return;
+    autoplayTimer = window.setInterval(() => goToSlide(activeIndex + 1, false), landingConfig.carouselIntervalMs || 5600);
+  }
+
+  function goToSlide(index, manual = true) {
+    activeIndex = (index + slides.length) % slides.length;
+    if (manual) userPaused = true;
+    updateSlides(manual);
+    updateCarouselLanguage();
+    scheduleAutoplay();
+  }
+
   screenshots.forEach((screenshot, index) => {
     const slide = document.createElement("figure");
     slide.className = "carousel-slide";
@@ -194,49 +202,61 @@ if (carousel && slidesContainer && dotsContainer && screenshots.length) {
     dots.push(dot);
   });
 
-  previousButton?.addEventListener("click", () => goToSlide(activeIndex - 1));
-  nextButton?.addEventListener("click", () => goToSlide(activeIndex + 1));
-  toggleButton?.addEventListener("click", () => {
-    userPaused = !userPaused;
-    if (!userPaused) focused = false;
-    updateCarouselLanguage();
-    scheduleAutoplay();
-  });
-
-  carousel.addEventListener("mouseenter", () => { hovered = true; scheduleAutoplay(); });
-  carousel.addEventListener("mouseleave", () => { hovered = false; scheduleAutoplay(); });
-  carousel.addEventListener("focusin", () => { focused = true; scheduleAutoplay(); });
-  carousel.addEventListener("focusout", (event) => {
-    if (!carousel.contains(event.relatedTarget)) {
-      focused = false;
+  if (screenshots.length > 1) {
+    previousButton?.addEventListener("click", () => goToSlide(activeIndex - 1));
+    nextButton?.addEventListener("click", () => goToSlide(activeIndex + 1));
+    toggleButton?.addEventListener("click", () => {
+      userPaused = !userPaused;
+      if (!userPaused) focused = false;
+      updateCarouselLanguage();
       scheduleAutoplay();
-    }
-  });
+    });
 
-  const screen = document.querySelector("[data-carousel-screen]");
-  let touchStartX = null;
-  screen?.addEventListener("pointerdown", (event) => {
-    if (event.pointerType === "touch") touchStartX = event.clientX;
-  }, { passive: true });
-  screen?.addEventListener("pointerup", (event) => {
-    if (touchStartX === null) return;
-    const distance = event.clientX - touchStartX;
-    touchStartX = null;
-    if (Math.abs(distance) > 40) goToSlide(activeIndex + (distance < 0 ? 1 : -1));
-  }, { passive: true });
-  screen?.addEventListener("pointercancel", () => { touchStartX = null; }, { passive: true });
-  document.addEventListener("visibilitychange", scheduleAutoplay);
+    carousel.addEventListener("mouseenter", () => { hovered = true; scheduleAutoplay(); });
+    carousel.addEventListener("mouseleave", () => { hovered = false; scheduleAutoplay(); });
+    carousel.addEventListener("focusin", () => { focused = true; scheduleAutoplay(); });
+    carousel.addEventListener("focusout", (event) => {
+      if (!carousel.contains(event.relatedTarget)) {
+        focused = false;
+        scheduleAutoplay();
+      }
+    });
 
-  const motionPreference = window.matchMedia("(prefers-reduced-motion: reduce)");
-  motionPreference.addEventListener?.("change", (event) => {
-    if (event.matches) userPaused = true;
-    updateCarouselLanguage();
-    scheduleAutoplay();
-  });
+    const screen = carousel.querySelector("[data-carousel-screen]");
+    let touchStartX = null;
+    screen?.addEventListener("pointerdown", (event) => {
+      if (event.pointerType === "touch") touchStartX = event.clientX;
+    }, { passive: true });
+    screen?.addEventListener("pointerup", (event) => {
+      if (touchStartX === null) return;
+      const distance = event.clientX - touchStartX;
+      touchStartX = null;
+      if (Math.abs(distance) > 40) goToSlide(activeIndex + (distance < 0 ? 1 : -1));
+    }, { passive: true });
+    screen?.addEventListener("pointercancel", () => { touchStartX = null; }, { passive: true });
+    document.addEventListener("visibilitychange", scheduleAutoplay);
+
+    const motionPreference = window.matchMedia("(prefers-reduced-motion: reduce)");
+    motionPreference.addEventListener?.("change", (event) => {
+      if (event.matches) userPaused = true;
+      updateCarouselLanguage();
+      scheduleAutoplay();
+    });
+  }
 
   updateSlides();
   updateCarouselLanguage();
   scheduleAutoplay();
+  return updateCarouselLanguage;
+}
+
+const updateCarouselLanguages = [
+  initializeCarousel(document.querySelector('[data-carousel="phone"]'), landingConfig.screenshots || [], "phoneCarouselLabel"),
+  initializeCarousel(document.querySelector('[data-carousel="watch"]'), landingConfig.watchScreenshots || [], "watchCarouselLabel"),
+].filter(Boolean);
+
+function updateCarouselsLanguage() {
+  updateCarouselLanguages.forEach((updateLanguage) => updateLanguage());
 }
 
 function setLanguage(language) {
@@ -264,7 +284,7 @@ function setLanguage(language) {
   });
 
   if (iosLink && !landingConfig.links.iosAppStore.trim()) iosLink.title = copy.iosPending;
-  updateCarouselLanguage();
+  updateCarouselsLanguage();
 }
 
 document.querySelectorAll("[data-language]").forEach((button) => {
