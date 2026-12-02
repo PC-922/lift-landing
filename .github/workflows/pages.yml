@@ -51,3 +51,22 @@ jobs:
       - name: Deploy site
         id: deployment
         uses: actions/deploy-pages@v4
+
+  publish-production:
+    needs: package
+    if: github.event_name == 'push' && vars.LIFT_PUBLISH_APP_CLIENT_ID != ''
+    runs-on: ubuntu-latest
+    steps:
+      - name: Create publishing token
+        id: app-token
+        uses: actions/create-github-app-token@v3
+        with:
+          client-id: ${{ vars.LIFT_PUBLISH_APP_CLIENT_ID }}
+          private-key: ${{ secrets.LIFT_PUBLISH_APP_PRIVATE_KEY }}
+          owner: PC-922
+          repositories: lift
+          permission-actions: write
+      - name: Start the Pages publisher
+        env:
+          GH_TOKEN: ${{ steps.app-token.outputs.token }}
+        run: gh workflow run pages.yml --repo PC-922/lift --ref main
