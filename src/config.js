@@ -13,5 +13,6 @@ export const landingConfig = {
   links: {
     web: "https://pc-922.github.io/lift/web/",
     iosAppStore: "",
+    iosTestFlight: "https://testflight.apple.com/join/S1dpKUUv",
   },
 };
