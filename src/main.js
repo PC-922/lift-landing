@@ -15,7 +15,10 @@ const translations = {
     headlineSecond: "Progresa.",
     description: "Organiza tus rutinas, registra cada sesión y sigue tu evolución.",
     webCta: "Abrir Lift Web",
-    iosCta: "Descargar para iOS",
+    iosCta: "Descargar en la App Store",
+    iosBetaCta: "Probar la beta en iPhone y iPad",
+    iosBetaHint: "Se instala con TestFlight.",
+    iosPendingCta: "Descargar para iOS",
     androidNote: "En Android, puedes instalar Lift Web desde el navegador.",
     previousImage: "Captura anterior",
     nextImage: "Siguiente captura",
@@ -53,7 +56,10 @@ const translations = {
     headlineSecond: "Progress.",
     description: "Organize your routines, log every session, and follow your progress.",
     webCta: "Open Lift Web",
-    iosCta: "Download for iOS",
+    iosCta: "Download on the App Store",
+    iosBetaCta: "Try the beta on iPhone and iPad",
+    iosBetaHint: "Requires TestFlight.",
+    iosPendingCta: "Download for iOS",
     androidNote: "On Android, install Lift Web from your browser.",
     previousImage: "Previous screenshot",
     nextImage: "Next screenshot",
@@ -86,13 +92,14 @@ const webLink = document.querySelector('[data-link="web"]');
 if (webLink) webLink.href = landingConfig.links.web;
 
 const iosLink = document.querySelector('[data-link="ios"]');
+const iosStoreUrl = landingConfig.links.iosAppStore.trim();
+const iosBetaUrl = landingConfig.links.iosTestFlight.trim();
+const iosUrl = iosStoreUrl || iosBetaUrl;
+const iosCtaKey = iosStoreUrl ? "iosCta" : iosBetaUrl ? "iosBetaCta" : "iosPendingCta";
 if (iosLink) {
-  const storeUrl = landingConfig.links.iosAppStore.trim();
-  const language = document.documentElement.lang === "en" ? "en" : "es";
-  iosLink.href = storeUrl || "#ios-link-pending";
-  iosLink.setAttribute("aria-disabled", String(!storeUrl));
-  iosLink.title = storeUrl ? "" : translations[language].iosPending;
-  if (!storeUrl) iosLink.addEventListener("click", (event) => event.preventDefault());
+  iosLink.href = iosUrl || "#ios-link-pending";
+  if (iosUrl) iosLink.removeAttribute("aria-disabled");
+  else iosLink.addEventListener("click", (event) => event.preventDefault());
 }
 
 function currentCopy() {
@@ -275,7 +282,8 @@ function setLanguage(language) {
 
   document.querySelectorAll("[data-i18n]").forEach((element) => {
     const key = element.dataset.i18n;
-    if (key && copy[key]) element.textContent = copy[key];
+    if (key === "iosCta") element.textContent = copy[iosCtaKey];
+    else if (key && copy[key]) element.textContent = copy[key];
   });
 
   document.querySelectorAll("[data-i18n-aria]").forEach((element) => {
@@ -289,7 +297,11 @@ function setLanguage(language) {
     button.setAttribute("aria-pressed", String(active));
   });
 
-  if (iosLink && !landingConfig.links.iosAppStore.trim()) iosLink.title = copy.iosPending;
+  if (iosLink) {
+    if (!iosUrl) iosLink.title = copy.iosPending;
+    else if (!iosStoreUrl) iosLink.title = copy.iosBetaHint;
+    else iosLink.removeAttribute("title");
+  }
   updateCarouselsLanguage();
 }
 
