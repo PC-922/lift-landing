@@ -24,10 +24,10 @@ const translations = {
     nextImage: "Siguiente captura",
     chooseImage: "Elegir captura",
     slidePosition: "Captura {index} de {count}",
-    routineImageAlt: "Detalle de una rutina de entrenamiento con ejercicios organizados.",
-    workoutImageAlt: "Entrenamiento en curso con series y temporizador de descanso.",
-    trendsImageAlt: "Estadísticas con tendencias de peso y repeticiones.",
-    progressImageAlt: "Resumen de progreso con cambios recientes y mejores pesos.",
+    routineImageAlt: "Detalle de un día de rutina con series, repeticiones y descansos.",
+    workoutImageAlt: "Entrenamiento en curso con registro de series, peso y repeticiones.",
+    libraryImageAlt: "Biblioteca de ejercicios con grupos musculares y favoritos.",
+    progressImageAlt: "Resumen de progreso con cambios recientes en los registros.",
     watchRestEndedImageAlt: "Notificación de LIFT: el descanso ha terminado. Puedes volver a la app cuando estés listo.",
     featuresLabel: "Características de LIFT",
     featureRoutinesTitle: "Rutinas flexibles",
@@ -65,10 +65,10 @@ const translations = {
     nextImage: "Next screenshot",
     chooseImage: "Choose screenshot",
     slidePosition: "Screenshot {index} of {count}",
-    routineImageAlt: "A workout routine with its exercises organized.",
-    workoutImageAlt: "An active workout showing sets and a rest timer.",
-    trendsImageAlt: "Statistics showing weight and repetition trends.",
-    progressImageAlt: "Progress summary with recent changes and recent bests.",
+    routineImageAlt: "A routine day with sets, reps, and rest times.",
+    workoutImageAlt: "An active workout showing sets, weight, and repetitions.",
+    libraryImageAlt: "Exercise library with muscle groups and favorites.",
+    progressImageAlt: "Progress summary with recent changes in training records.",
     watchRestEndedImageAlt: "LIFT notification: rest is over. You can return to the app when you are ready.",
     featuresLabel: "LIFT features",
     featureRoutinesTitle: "Flexible routines",
@@ -142,7 +142,11 @@ function initializeCarousel(carousel, screenshots, labelKey) {
       const alt = copy[screenshots[index].altKey] || "";
       slide.setAttribute("aria-roledescription", copy.slideRoleDescription);
       slide.setAttribute("aria-label", copy.slidePosition.replace("{index}", index + 1).replace("{count}", slides.length));
-      slide.querySelector("img").alt = alt;
+      const image = slide.querySelector("img");
+      const screenshot = screenshots[index];
+      const src = document.documentElement.lang === "en" ? screenshot.srcEn || screenshot.src : screenshot.src;
+      if (image.getAttribute("src") !== src) image.src = src;
+      image.alt = alt;
       dots[index].setAttribute("aria-label", `${copy.chooseImage}: ${alt}`);
     });
 
