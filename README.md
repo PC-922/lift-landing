@@ -5,7 +5,7 @@ Página oficial de LIFT, la app para registrar tus entrenamientos.
 ## Replace the brand and app previews
 
 - The header uses the app icon at `assets/real-app/lift-app-icon.jpeg`; replace this file or change `logo` in `src/config.js`.
-- The phone carousel reads its images from `screenshots` in `src/config.js`; the watch carousel reads from `watchScreenshots`. Add, remove, or reorder entries there. Each entry's `altKey` points to accessible Spanish and English descriptions in `src/main.js`. Controls appear automatically when a carousel has more than one image.
+- The phone carousel reads its images from `screenshots` in `src/config.js`; the watch carousel reads from `watchScreenshots`. Add, remove, or reorder entries there. Each entry's `altKey` points to accessible Spanish and English descriptions in `src/main.js`. `src` is the Spanish capture; optional `srcEn` is its English counterpart. Switching languages updates the screenshots and alt text. The phone screenshots use the real LIFT 1.0 release UI and synthetic training data, not personal account data. Controls appear automatically when a carousel has more than one image.
 - Carousels with multiple images advance every 4.5 seconds. You can swipe, choose a dot, or use the previous and next buttons. Autoplay resumes after manual interaction and pauses when the page is hidden or reduced motion is enabled.
 - Set `links.iosTestFlight` in `src/config.js` to link the Apple button to an external TestFlight beta. When the App Store page is available, set `links.iosAppStore`; the store link and copy take precedence. If neither is configured, the button stays inactive.
 - `links.web` is the destination for “Abrir Lift Web”. It points to `https://pc-922.github.io/lift/web/`, the LIFT Web app.
