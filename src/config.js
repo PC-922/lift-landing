@@ -12,7 +12,7 @@ export const landingConfig = {
   carouselIntervalMs: 4500,
   links: {
     web: "https://pc-922.github.io/lift/web/",
-    iosAppStore: "",
+    iosAppStore: "https://apps.apple.com/app/id6838646812",
     iosTestFlight: "https://testflight.apple.com/join/S1dpKUUv",
   },
 };
